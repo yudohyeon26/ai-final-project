@@ -207,3 +207,19 @@ def test_CSV_결과_내보내기(tmp_path):
         ["치킨", "20000", "1", "20000", "20000.0"],
         ["한식", "15000", "1", "15000", "15000.0"],
     ]
+
+def test_빈_데이터_CSV_내보내기(tmp_path):
+    남김 = []
+    경로 = tmp_path / "결과.csv"
+
+    main.결과_내보내기(남김, 경로)
+
+    assert 경로.exists()
+
+    with open(경로, encoding="utf-8-sig", newline="") as f:
+        결과 = list(csv.reader(f))
+
+    assert 결과 == [
+        ["음식 종류", "합계", "건수", "최댓값", "평균"]
+    ]
+    assert len(결과) == 1
