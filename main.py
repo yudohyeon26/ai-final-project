@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import csv
+import sys
 
 import config
 
@@ -159,7 +160,12 @@ def 결과_내보내기(남김, 경로="결과.csv"):
 
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
