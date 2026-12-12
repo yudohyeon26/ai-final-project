@@ -1,3 +1,4 @@
+import pytest
 import config
 import main
 
@@ -88,3 +89,9 @@ def test_중복_주문_기록_제외():
     ]
     assert 버림["중복 기록"] == 1
     assert sum(버림.values()) == 1
+
+def test_존재하지_않는_파일_읽기_예외(tmp_path):
+    경로 = tmp_path / "없는파일.csv"
+
+    with pytest.raises(FileNotFoundError):
+        main.읽기(경로)
