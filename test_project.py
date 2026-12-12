@@ -95,3 +95,38 @@ def test_존재하지_않는_파일_읽기_예외(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         main.읽기(경로)
+
+def test_실제_배달주문_데이터_집계():
+    설정 = config.DOMAINS["배달주문"]
+
+    행들 = main.읽기(설정["파일"])
+    남김, 버림 = main.정제(행들, 설정)
+
+    assert len(행들) == 105
+    assert len(남김) == 88
+
+    assert 버림["수치가 비어 있음"] == 4
+    assert 버림["숫자가 아님"] == 0
+    assert 버림["범위 밖"] == 0
+    assert 버림["중복 기록"] == 13
+    assert sum(버림.values()) == 17
+
+    assert len(행들) == len(남김) + sum(버림.values())
+
+    전체합 = sum(값 for 날짜, 분류, 값 in 남김)
+    assert 전체합 == 2536286
+
+    전체평균 = 전체합 / len(남김)
+    assert 전체평균 == pytest.approx(28821.43181818)
+
+    합계 = {}
+    for 날짜, 분류, 값 in 남김:
+        합계[분류] = 합계.get(분류, 0) + 값
+
+    assert 합계 == {
+        "중식": 674492,
+        "분식": 609251,
+        "피자": 452116,
+        "치킨": 447821,
+        "한식": 352606,
+    }
