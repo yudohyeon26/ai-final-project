@@ -1,3 +1,4 @@
+import csv
 import pytest
 import config
 import main
@@ -181,3 +182,28 @@ def test_검색어_앞뒤_공백_처리():
     assert main.주문_검색(남김, "피자 ") == 기대결과
     assert main.주문_검색(남김, "  피자  ") == 기대결과
     assert main.주문_검색(남김, "   ") == []
+
+def test_CSV_결과_내보내기(tmp_path):
+    남김 = [
+        ("2026-03-15", "피자", 10000),
+        ("2026-03-16", "치킨", 20000),
+        ("2026-03-17", "피자", 30000),
+        ("2026-03-18", "한식", 15000),
+    ]
+
+    경로 = tmp_path / "결과.csv"
+
+    main.결과_내보내기(남김, 경로)
+
+    assert 경로.exists()
+    assert 경로.read_bytes().startswith(b"\xef\xbb\xbf")
+
+    with open(경로, encoding="utf-8-sig", newline="") as f:
+        결과 = list(csv.reader(f))
+
+    assert 결과 == [
+        ["음식 종류", "합계", "건수", "최댓값", "평균"],
+        ["피자", "40000", "2", "30000", "20000.0"],
+        ["치킨", "20000", "1", "20000", "20000.0"],
+        ["한식", "15000", "1", "15000", "15000.0"],
+    ]
